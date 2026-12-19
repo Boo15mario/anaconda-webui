@@ -15,6 +15,10 @@ export const storageInitialState = {
             mountPoints: {},
         },
     },
+    diskAssignment: {
+        homeDisk: "",
+        rootDisk: "",
+    },
     diskSelection: {
         ignoredDisks: [],
         selectedDisks: [],
@@ -173,6 +177,8 @@ export const storageReducer = (state = storageInitialState, action) => {
         return { ...state, appliedPartitioning: action.payload.appliedPartitioning };
     } else if (action.type === "SET_STORAGE_SCENARIO") {
         return { ...state, storageScenarioId: action.payload.scenario };
+    } else if (action.type === "SET_DISK_ASSIGNMENT") {
+        return { ...state, diskAssignment: action.payload.diskAssignment };
     } else if (action.type === "SET_LUKS_ENCRYPTION_DATA") {
         const newLuksState = {
             ...state.luks,

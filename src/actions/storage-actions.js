@@ -183,6 +183,13 @@ export const setStorageScenarioAction = (scenario) => {
     };
 };
 
+export const setDiskAssignmentAction = (diskAssignment) => {
+    return {
+        payload: { diskAssignment },
+        type: "SET_DISK_ASSIGNMENT",
+    };
+};
+
 export const setLuksEncryptionDataAction = (payload) => {
     return {
         payload,

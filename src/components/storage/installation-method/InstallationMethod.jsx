@@ -27,6 +27,7 @@ import {
 import { AnacondaWizardFooter } from "../../AnacondaWizardFooter.jsx";
 import { createStorageValidationNotification } from "../Common.jsx";
 import { scenarios } from "../scenarios/index.js";
+import { DiskAssignment } from "./DiskAssignment.jsx";
 import { InstallationDestination } from "./InstallationDestination.jsx";
 import { InstallationScenario } from "./InstallationScenario.jsx";
 import { ReclaimSpaceModal } from "./ReclaimSpaceModal.jsx";
@@ -46,11 +47,12 @@ export const InstallationMethod = ({
     const [isReclaimSpaceCheckboxChecked, setIsReclaimSpaceCheckboxChecked] = useState();
     const [isDestinationValid, setIsDestinationValid] = useState(undefined);
     const [isScenarioValid, setIsScenarioValid] = useState(false);
+    const [isDiskAssignmentValid, setIsDiskAssignmentValid] = useState(true);
 
     // Calculate overall form validity based on both children's validation states
     useEffect(() => {
-        setIsFormValid(isDestinationValid && isScenarioValid);
-    }, [isDestinationValid, isScenarioValid, setIsFormValid]);
+        setIsFormValid(isDestinationValid && isScenarioValid && isDiskAssignmentValid);
+    }, [isDestinationValid, isScenarioValid, isDiskAssignmentValid, setIsFormValid]);
 
     // Display custom footer
     const getFooter = useMemo(() => (
@@ -71,6 +73,12 @@ export const InstallationMethod = ({
               isFirstScreen={isFirstScreen}
               setIsDestinationValid={setIsDestinationValid}
               onCritFail={onCritFail}
+            />
+            <DiskAssignment
+              dispatch={dispatch}
+              idPrefix={idPrefix}
+              isFirstScreen={isFirstScreen}
+              setIsDiskAssignmentValid={setIsDiskAssignmentValid}
             />
             <DialogsContext.Provider value={{ isReclaimSpaceCheckboxChecked, setIsReclaimSpaceCheckboxChecked }}>
                 <InstallationScenario
@@ -93,7 +101,7 @@ const CustomFooter = ({ isReclaimSpaceCheckboxChecked }) => {
     const [newPartitioning, setNewPartitioning] = useState(-1);
     const [partitioningApplied, setPartitioningApplied] = useState(false);
     const nextRef = useRef();
-    const { partitioning, storageScenarioId } = useContext(StorageContext) ?? {};
+    const { diskAssignment, partitioning, storageScenarioId } = useContext(StorageContext) ?? {};
     const homeReuseOptions = useHomeReuseOptions();
     /** Scenarios do not create or apply existing partitioning on this step. */
     const SCENARIOS_WITHOUT_PARTITIONING_CREATION = ["mount-point-mapping", "use-configured-storage", "use-configured-storage-kickstart"];
@@ -112,6 +120,7 @@ const CustomFooter = ({ isReclaimSpaceCheckboxChecked }) => {
         } else {
             const part = await getNewPartitioning({
                 currentPartitioning: partitioning,
+                diskAssignment,
                 homeReuseOptions,
                 method: "AUTOMATIC",
                 storageScenarioId,

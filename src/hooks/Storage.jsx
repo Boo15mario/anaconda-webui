@@ -24,6 +24,7 @@ import {
     getDeviceTree,
     partitioningSetEncrypt,
     partitioningSetHomeReuse,
+    partitioningSetMountPointDisks,
     partitioningSetPassphrase,
     resetPartitioning,
 } from "../apis/storage_partitioning.js";
@@ -206,6 +207,7 @@ export const useHomeReuseOptions = () => {
 
 export const getNewPartitioning = async ({
     currentPartitioning,
+    diskAssignment,
     homeReuseOptions,
     method = "AUTOMATIC",
     storageScenarioId,
@@ -221,6 +223,13 @@ export const getNewPartitioning = async ({
 
     if (storageScenarioId === "home-reuse") {
         await partitioningSetHomeReuse({ homeReuseOptions, partitioning: part });
+    }
+
+    if (method === "AUTOMATIC" && diskAssignment?.rootDisk && diskAssignment?.homeDisk) {
+        await partitioningSetMountPointDisks({
+            mountPointDisks: { "/": diskAssignment.rootDisk, "/home": diskAssignment.homeDisk },
+            partitioning: part,
+        });
     }
 
     if (currentPartitioning?.method === method &&

@@ -128,6 +128,19 @@ export const getAutopartReuseDBusRequest = ({ reuseEFIPart, scheme }) => {
 
 /**
  * @param {string} partitioning     DBus path to a partitioning
+ * @param {Object} mountPointDisks  A map of mount points to disk names,
+ *                                  for example { "/": "sda", "/home": "sdb" }
+ */
+export const partitioningSetMountPointDisks = ({ mountPointDisks, partitioning }) => {
+    return getPartitioningRequest({ partitioning })
+            .then(request => {
+                request["mount-point-disks"] = cockpit.variant("a{ss}", mountPointDisks);
+                return setPartitioningRequest({ partitioning, request });
+            });
+};
+
+/**
+ * @param {string} partitioning     DBus path to a partitioning
  * @param {string} homeReuseOptions options for home reuse partitioning requests
  */
 export const partitioningSetHomeReuse = async ({ homeReuseOptions, partitioning }) => {
